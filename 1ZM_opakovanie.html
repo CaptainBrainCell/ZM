@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1ZM opakovanie</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning, calm and focused, exam in 5 days
+   IDEA a measurement protocol on millimetre paper: each card is a sheet, the needle-red marks what matters
+   PICTURE the large flashcard on graph paper, flipping between question and answer
+   COLOUR white ground, near-black ink, instrument red accent, ink blue support, green for known
+   TYPE Archivo wide 800 for titles, Archivo for text
+   LAYOUT tabs on top, topic chips, big card centred; topic accordions below; phone: chips wrap, card full width */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111315);--paper:light-dark(#fbfaf5,#1a1d20);--ink:light-dark(#16181a,#ecebe6);--mut:light-dark(#5d6166,#a4a8ad);--line:light-dark(#dedbd2,#30353a);--grid:light-dark(#efe9da,#23282c);--acc:light-dark(#d23a2c,#ff6d5e);--blue:light-dark(#1f4fd1,#86a8ff);--good:light-dark(#18794a,#55c98a);--soft:light-dark(#f3f1ea,#202428)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Archivo",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1100px;margin:0 auto;padding:20px max(16px,4vw) 60px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px;margin-bottom:18px}
+h1{font-size:clamp(30px,5vw,44px);font-weight:800;font-stretch:115%;line-height:1.05;letter-spacing:-.02em;margin:0}
+h1 span{color:var(--acc)}
+.sub{color:var(--mut);margin:6px 0 0;font-size:15px}
+.tabs{display:flex;gap:4px;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:4px;flex-wrap:wrap}
+.tabs button{border:0;background:none;color:var(--ink);font:600 15px "Archivo",sans-serif;padding:10px 16px;border-radius:9px;cursor:pointer;min-height:44px}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 14px}
+.chip{border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 14px "Archivo",sans-serif;padding:7px 12px;border-radius:999px;cursor:pointer;min-height:38px}
+.chip[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.chip small{opacity:.7;margin-left:4px}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.toggle{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mut);cursor:pointer}
+.toggle input{width:18px;height:18px;accent-color:var(--acc)}
+.card{position:relative;background-color:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:20px 20px;border:1px solid var(--line);border-radius:16px;padding:clamp(20px,4vw,40px);min-height:340px;display:flex;flex-direction:column;box-shadow:0 1px 0 var(--line)}
+.card .meta{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--mut);margin-bottom:14px}
+.card .tag{color:var(--acc);font-weight:700}
+.q{font-size:clamp(21px,3vw,28px);font-weight:700;line-height:1.2;letter-spacing:-.01em;text-wrap:balance}
+.a{margin-top:18px;padding-top:16px;border-top:2px solid var(--acc);font-size:16.5px;max-width:70ch}
+.a b{font-weight:700}
+.a ul{margin:6px 0;padding-left:20px}
+.a .f{display:inline-block;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:1px 7px;white-space:nowrap}
+.card .spacer{flex:1}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.btn{border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 15px "Archivo",sans-serif;padding:11px 16px;border-radius:10px;cursor:pointer;min-height:44px}
+.btn.main{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.ok{background:var(--good);color:#fff;border-color:var(--good)}
+.btn.no{border-color:var(--acc);color:var(--acc)}
+.btn:disabled{opacity:.45;cursor:default}
+.prog{height:6px;background:var(--soft);border-radius:4px;overflow:hidden;margin-top:8px}
+.prog i{display:block;height:100%;background:var(--good)}
+.hint{font-size:13px;color:var(--mut);margin-top:10px}
+h2{font-size:24px;font-weight:800;font-stretch:112%;letter-spacing:-.01em;margin:36px 0 10px}
+details.top{border:1px solid var(--line);border-radius:12px;margin:8px 0;background:var(--bg)}
+details.top>summary{list-style:none;cursor:pointer;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center}
+details.top>summary::-webkit-details-marker{display:none}
+details.top>summary b{font-size:17px}
+details.top>summary .n{font-size:13px;color:var(--mut);white-space:nowrap}
+details.top>summary .prog{grid-column:1/-1;margin:0}
+details.top[open]>summary{border-bottom:1px solid var(--line)}
+.qa{padding:4px 16px 14px}
+.qa details{border-bottom:1px dashed var(--line);padding:8px 0}
+.qa summary{cursor:pointer;font-weight:600}
+.qa summary .k{color:var(--good);font-weight:800;margin-left:6px}
+.qa .a{margin-top:8px;padding-top:8px;border-top-width:1px}
+.learn{margin:10px 0 0}
+.tq{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px clamp(16px,3vw,26px);margin:12px 0}
+.tq h3{margin:0 0 4px;font-size:18px;line-height:1.3}
+.tq h3 em{font-style:normal;color:var(--acc);margin-right:6px}
+.tq .pts{font-size:13px;color:var(--mut)}
+textarea{width:100%;min-height:90px;font:16px/1.5 "Archivo",sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:10px;resize:vertical}
+.score{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:12px;font-size:14px}
+.score button{min-width:44px}
+.score button[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
+.inputs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:12px}
+.inputs label{font-size:14px;color:var(--mut);display:block}
+.inputs input{width:100%;font:16px "Archivo",sans-serif;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);margin-top:4px}
+.inputs input.good{border-color:var(--good);box-shadow:0 0 0 2px color-mix(in srgb,var(--good) 30%,transparent)}
+.inputs input.bad{border-color:var(--acc);box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 30%,transparent)}
+.sol{margin-top:14px;padding:12px 14px;border-left:3px solid var(--blue);background:var(--soft);border-radius:0 10px 10px 0;font-size:15.5px}
+.sol ol{margin:4px 0;padding-left:20px}
+.result{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 20px;align-items:center;background:var(--ink);color:var(--bg);border-radius:16px;padding:20px 24px;margin:16px 0}
+.result .big{font-size:clamp(44px,8vw,64px);font-weight:800;font-stretch:115%;line-height:1}
+.result .verdict{font-size:20px;font-weight:700}
+.hist{font-size:14px;color:var(--mut)}
+.given{font-size:15px;color:var(--mut);margin-top:6px}
+[hidden]{display:none!important}
+@media(max-width:600px){.card{min-height:300px}.tabs{width:100%}.tabs button{flex:1;padding:10px 8px}}
+@media(prefers-reduced-motion:no-preference){.card.flip{animation:fl .25s ease}@keyframes fl{from{transform:rotateX(8deg);opacity:.6}to{transform:none;opacity:1}}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<div><h1>1ZM <span>opakovanie</span></h1><p class="sub">Teoretické základy technických meraní · kartičky, skúšobný test a príklady</p></div>
+<div class="tabs" role="tablist">
+<button role="tab" id="t-cards" aria-selected="true">Kartičky</button>
+<button role="tab" id="t-test" aria-selected="false">Skúšobný test</button>
+<button role="tab" id="t-calc" aria-selected="false">Príklady</button>
+</div>
+</header>
+
+<section id="v-cards">
+<div class="chips" id="chips"></div>
+<div class="row" style="justify-content:space-between;margin-bottom:10px">
+<label class="toggle"><input type="checkbox" id="onlyNo"> len kartičky, ktoré ešte neviem</label>
+<span class="hint" id="overall"></span>
+</div>
+<div class="card" id="card">
+<div class="meta"><span class="tag" id="cTag"></span><span id="cNum"></span></div>
+<div class="q" id="cQ"></div>
+<div class="a" id="cA" hidden></div>
+<div class="spacer"></div>
+<div class="ctrl">
+<button class="btn" id="bPrev" aria-label="Predchádzajúca">←</button>
+<button class="btn main" id="bShow">Ukáž odpoveď</button>
+<button class="btn ok" id="bYes" hidden>Viem</button>
+<button class="btn no" id="bNo" hidden>Ešte nie</button>
+<button class="btn" id="bNext" aria-label="Ďalšia">→</button>
+<button class="btn" id="bShuf">Zamiešať</button>
+</div>
+</div>
+<p class="hint">Klávesy: medzerník ukáže odpoveď, 1 = viem, 2 = ešte nie, šípky = ďalej / späť.</p>
+<h2>Všetky okruhy</h2>
+<p class="hint" style="margin-top:-4px">Rozbaľ okruh a potom otázku. Zelená fajka znamená, že si ju označil ako „viem“.</p>
+<div id="topics"></div>
+</section>
+
+<section id="v-test" hidden>
+<p>Test má rovnakú stavbu ako zápočet: <b>4 teoretické otázky po 2 body</b> (jednotky SI, chyby, nejistoty alebo prístroje, fyzika alebo meranie) a <b>1 príklad za 3 body</b>. Na úspech treba <b>6 bodov z 11</b>. Teóriu si napíš, potom si odkry vzorovú odpoveď a obodoval sa sám. Príklad sa kontroluje automaticky.</p>
+<div class="row"><button class="btn main" id="newTest">Nový test</button><span class="hist" id="hist"></span></div>
+<div id="testBox"></div>
+</section>
+
+<section id="v-calc" hidden>
+<p>Neobmedzené príklady s novými číslami. Typ „s akou presnosťou“ bol v každom teste. Výsledok zadaj s desatinnou čiarkou alebo bodkou. Uznáva sa odchýlka do 4 % od presnej hodnoty.</p>
+<div class="chips" id="calcChips"></div>
+<div id="calcBox"></div>
+</section>
+</div>
+
+<script>
+{
+const T=[
+{id:'si',name:'Jednotky SI',cards:[
+{si:'čas',q:'Sekunda: veličina, značka, konštanta a definícia',a:'Veličina <b>čas t</b>, jednotka <b>sekunda (s)</b>.<br>Definovaná pevnou hodnotou <b>frekvencie ΔνCs</b> prechodu medzi dvoma hladinami veľmi jemnej štruktúry základného stavu atómu <b>cézia 133</b>. Jednoducho: čas, za ktorý žiarenie cézia vykoná presne stanovený počet kmitov. Nezávisí na inej jednotke, je základom ostatných.'},
+{si:'dĺžka',q:'Meter: veličina, značka, konštanta a definícia',a:'Veličina <b>dĺžka l</b>, jednotka <b>meter (m)</b>.<br>Definovaný pevnou hodnotou <b>rýchlosti svetla vo vákuu c</b>, pričom sekunda je daná cez ΔνCs. Jednoducho: dráha, ktorú svetlo prejde vo vákuu za presne stanovený zlomok sekundy (1/c s).'},
+{si:'hmotnosť',q:'Kilogram: veličina, značka, konštanta a definícia',a:'Veličina <b>hmotnosť m</b>, jednotka <b>kilogram (kg)</b>.<br>Definovaný pevnou hodnotou <b>Planckovej konštanty h</b> (J·s = kg·m²·s⁻¹), pričom m a s sú dané cez c a ΔνCs. Do roku 2019 to bol <b>prototyp v Sèvres</b> (posledná jednotka definovaná prototypom). Realizuje sa <b>wattovými (Kibbleho) váhami</b>.'},
+{si:'elektrický prúd',q:'Ampér: veličina, značka, konštanta a definícia',a:'Veličina <b>elektrický prúd I</b>, jednotka <b>ampér (A)</b>.<br>Definovaný pevnou hodnotou <b>elementárneho náboja e</b> (C = A·s), sekunda daná cez ΔνCs. Jednoducho: prúd, pri ktorom za 1 s pretečie presne stanovený počet elementárnych nábojov.<br>Stará definícia: sila 2·10⁻⁷ N na 1 m medzi dvoma nekonečnými vodičmi vzdialenými 1 m.'},
+{si:'termodynamická teplota',q:'Kelvin: veličina, značka, konštanta a definícia',a:'Veličina <b>termodynamická teplota T</b>, jednotka <b>kelvin (K)</b>.<br>Definovaný pevnou hodnotou <b>Boltzmannovej konštanty k</b> (J/K), teda prevodom teploty na energiu, pričom kg, m, s sú dané cez h, c, ΔνCs.<br>Stará definícia: 1/273,16 teploty trojného bodu vody. t [°C] = T [K] − 273,15.'},
+{si:'látkové množstvo',q:'Mol: veličina, značka, konštanta a definícia',a:'Veličina <b>látkové množstvo n</b>, jednotka <b>mol</b>.<br>1 mol obsahuje presne <b>NA elementárnych entít</b> (Avogadrovo číslo, asi 6,022·10²³). Entitou môže byť atóm, molekula, ión, elektrón… <b>Nezávisí na žiadnej inej jednotke.</b><br>Stará definícia: toľko častíc, koľko je atómov v 12 g uhlíka ¹²C.'},
+{si:'svietivosť',q:'Kandela: veličina, značka, konštanta a definícia',a:'Veličina <b>svietivosť Iv</b>, jednotka <b>kandela (cd)</b>.<br>Definovaná pevnou hodnotou <b>svetelnej účinnosti Kcd</b> monochromatického žiarenia s frekvenciou <b>540 THz</b> (683 lm/W), pričom kg, m, s sú dané cez h, c, ΔνCs.<br>Staršie: svietivosť sviečky, potom čierneho telesa pri teplote tuhnutia platiny.'},
+{q:'Ako na seba nadväzujú jednotky SI (od čoho závisí ktorá)?',a:'<b>s</b> ← ΔνCs (základ)<br><b>m</b> ← c + s<br><b>kg</b> ← h + m, s<br><b>A</b> ← e + s<br><b>K</b> ← k + kg, m, s<br><b>cd</b> ← Kcd + kg, m, s<br><b>mol</b> ← NA (sám, nezávisí na ničom)<br>Poradie definícií je zvolené tak, aby nevznikla definícia kruhom.'},
+{q:'Prečo sa v roku 2019 zmenili definície SI?',a:'<ul><li>odstrániť definíciu prototypom (kg sa menil, za 100 rokov asi o 50 µg),</li><li>naviazať jednotky na nemenné prírodné konštanty,</li><li>zjednodušiť praktickú realizáciu (napr. teploty),</li><li>zachovať spätnú kompatibilitu veľkostí jednotiek.</li></ul>Platí od 20. 5. 2019.'},
+{q:'Veličina, sústava veličín, základná a odvodená veličina',a:'<b>Veličina</b> opisuje fyzikálny jav: A = {A}·[A] (číselná hodnota × jednotka). <b>Sústava veličín</b> je množina veličín spojených vzťahmi. <b>Základné veličiny</b> sú navzájom nezávislé (v SI 7). <b>Odvodená veličina</b> je súčin mocnín základných Q = A^a·B^b·C^c…; ak sú všetky exponenty 0, je <b>bezrozmerná</b>. Sčítať možno len veličiny rovnakého druhu, násobiť ľubovoľne.'},
+{q:'Pravá a konvenčne pravá hodnota',a:'<b>Pravá hodnota</b>: hodnota, ktorú by sme dostali dokonalým meraním. Nedá sa zistiť.<br><b>Konvenčne pravá hodnota</b>: hodnota, ktorú pre daný účel prijímame za pravú (napr. hodnota etalónu, presnejšieho prístroja).'},
+{q:'Doplnkové jednotky SI',a:'<b>Radián (rad)</b>: rovinný uhol φ = s/r, celá rovina 2π.<br><b>Steradián (sr)</b>: priestorový uhol Ω = A/r², celý priestor 4π.<br>Z pohľadu SI sú bezrozmerné.'},
+{q:'Predpony SI od 10⁻¹² po 10¹²',a:'piko p 10⁻¹² · nano n 10⁻⁹ · mikro µ 10⁻⁶ · mili m 10⁻³ · centi c 10⁻² · deci d 10⁻¹ · deka da 10¹ · hekto h 10² · kilo k 10³ · mega M 10⁶ · giga G 10⁹ · tera T 10¹²<br>Ďalej: femto f 10⁻¹⁵, atto a 10⁻¹⁸, peta P 10¹⁵, exa E 10¹⁸.'},
+{q:'Kto spravuje SI a čo hovorí zákon?',a:'<b>BIPM</b> (Mezinárodní úřad pro míry a váhy, Sèvres, 1875) spravuje SI. <b>CIPM</b> (výbor, 18 osôb) dohliada a odporúča zmeny. <b>CGPM</b> (generálna konferencia) zmeny schvaľuje. SI vznikla v roku 1960 zo sústavy MKS. V ČR povinnosť podľa zákona č. 505/1990 Sb. o metrológii.'}
+]},
+{id:'exp',name:'Experiment a meranie',cards:[
+{t:'pr',q:'Čo je experiment a čo meranie?',a:'<b>Experiment</b> (vedecký pokus) je praktická činnosť, cieľavedome vyvolaný proces zameraný na poznanie skutočnosti.<br><b>Meranie</b> je súčasť experimentu, jeho cieľom je zistiť hodnotu veličiny (veľkosť s jednotkou).'},
+{t:'pr',q:'Hlavné princípy experimentu',a:'<ul><li>aktívny vzťah človeka k vonkajšiemu svetu,</li><li>zásahy do javov a ich ovplyvňovanie špeciálnymi prostriedkami,</li><li>oddelenie skúmaných vzťahov od vonkajších a náhodných vplyvov,</li><li>reprodukcia a opakovanie procesov za určitých podmienok,</li><li>plánovité meranie a kombinácia podmienok,</li><li>účelnosť a organizovanosť, minimum náhod.</li></ul>'},
+{q:'Základné rysy experimentu',a:'<ul><li>kontrola experimentu, vylúčenie nevhodných podmienok,</li><li>stanovenie presnosti prístrojov a dosadzovaných hodnôt,</li><li>zníženie počtu premenných,</li><li>optimálny plán experimentu,</li><li>overenie pravdivosti a presnosti výsledkov,</li><li>výber spracovania dát a vyjadrenia výsledkov,</li><li>analýza a interpretácia.</li></ul>'},
+{t:'pr',q:'Plán experimentu',a:'Výber princípu merania → výber metódy → výber meracieho systému → vytvorenie podmienok → korekcia zdrojov systematických chýb → meranie → najpravdepodobnejšia hodnota → nejistota → vyjadrenie výsledku.'},
+{t:'pr',q:'Požiadavky na kvalitu merania',a:'<b>Presnosť</b>: zhoda výsledku s pravou hodnotou.<br><b>Opakovateľnosť</b>: zhoda po sebe idúcich meraní za rovnakých podmienok.<br><b>Reprodukovateľnosť</b>: zhoda za zmenených podmienok (iný experimentátor, metóda, miesto, čas).<br><b>Nejistota</b>: parameter charakterizujúci rozptyl hodnôt priraditeľných meranej veličine.'},
+{q:'Ako sa zapisuje a zaokrúhľuje výsledok?',a:'<span class="f">x = x̄ ± Δx</span> s jednotkou. Δx sa zaokrúhli na <b>2 platné číslice, ak začína 1 alebo 2</b>, inak na 1 platnú číslicu. x̄ sa zaokrúhli na rovnaký rád. Napr. 12,5233 ± 0,0271 → 12,523 ± 0,027.'}
+]},
+{id:'chyby',name:'Chyby merania',cards:[
+{t:'ch',q:'Absolútna a relatívna chyba',a:'<b>Absolútna chyba</b> <span class="f">Δx = x_nam − x_p</span>: rozdiel nameranej a pravej hodnoty, má jednotku veličiny, <b>nie je mierou presnosti</b>.<br><b>Relatívna chyba</b> <span class="f">δx = Δx / x · 100 %</span>: bezrozmerná (%, ‰, ppm), <b>je mierou presnosti</b>. Pri prístrojoch sa vzťahuje k rozsahu.'},
+{t:'ch',q:'Systematická a náhodná chyba',a:'<b>Systematická</b>: počas merania sa nemení, dá sa <b>korigovať</b>, ak poznáme príčinu. = stredná hodnota z nekonečného počtu meraní − pravá hodnota.<br><b>Náhodná</b>: mení sa nepredvídateľne, zmenšuje sa <b>opakovaním</b>. = výsledok − stredná hodnota z nekonečného počtu meraní.'},
+{t:'ch',q:'Aditívna a multiplikatívna chyba',a:'<b>Aditívna</b>: ku každej hodnote sa pripočíta to isté číslo (zle vynulovaná váha +1 kg). <b>Stála absolútna chyba</b>, relatívna s hodnotou klesá. Na grafe rovnobežne posunutá priamka. Korekcia posunutím stupnice.<br><b>Multiplikatívna</b>: každá hodnota sa vynásobí rovnakým číslom (váha o 2 % viac). <b>Stála relatívna chyba</b>, absolútna rastie. Priamka z nuly, ale strmšia. Príčina: zmena citlivosti.'},
+{t:'ch',q:'Chyba prístroja a chyba metódy',a:'<b>Chyba prístroja</b>: odchýlka údaja od konvenčne pravej hodnoty, daná presnosťou, opakovateľnosťou a správnosťou prístroja.<br><b>Chyba metódy</b>: nevhodne zvolená metodika merania, fyzikálny princíp a s ním nevhodný prístroj (napr. zapojenie voltmetra a ampérmetra).'},
+{t:'ch',q:'Statická a dynamická chyba',a:'<b>Statická</b>: hodnota meranej veličiny sa v čase nemení.<br><b>Dynamická</b>: údaj prístroja závisí nielen od súčasnej hodnoty, ale aj od predchádzajúcich hodnôt (prístroj nestíha sledovať zmenu).'},
+{t:'ch',q:'Význam relatívnej chyby pri plánovaní experimentu',a:'Pri súčine a podiele sa <b>relatívne chyby sčítavajú</b> (pri mocnine sa násobia exponentom): pre Y = x₁ᵃ·x₂ᵇ je <span class="f">δY = |a|δx₁ + |b|δx₂</span>. Vďaka tomu vopred určíme, ako presne treba merať každú veličinu, aby výsledok mal požadovanú presnosť (princíp rovnakých vplyvov).'},
+{q:'Päť hľadísk klasifikácie chýb',a:'Podľa charakteru (systematická / náhodná), vyjadrenia (absolútna / relatívna), miesta vzniku (prístroja / metódy), závislosti od hodnoty (aditívna / multiplikatívna), závislosti od času (statická / dynamická).'},
+{q:'Chyba merania (definícia)',a:'Chyba merania = <b>výsledok merania − pravá hodnota</b> meranej veličiny.'}
+]},
+{id:'nej',name:'Nejistoty merania',cards:[
+{t:'nj',q:'Nejistota merania a výpočet pre spoľahlivosť 95 %',a:'<b>Nejistota</b> je parameter priradený k výsledku, ktorý charakterizuje rozptyl hodnôt, ktoré možno odôvodnene priradiť meranej veličine.<br>Postup: <span class="f">uA = s/√n</span>, <span class="f">uB = Δmax/√3</span>, <span class="f">u = √(uA² + uB²)</span> (≈ 68 %). Pre 95 %: <span class="f">U = k·u</span>, k = <b>1,96</b> pre n > 30, inak k zo <b>Studentovho rozdelenia</b> pre n − 1 stupňov voľnosti. Výsledok x̄ ± U.'},
+{t:'nj',q:'Nejistota merania a výpočet pre spoľahlivosť 99 %',a:'Rovnaký postup ako pri 95 %: u = √(uA² + uB²), potom <span class="f">U = k·u</span>, kde <b>k = 2,58</b> pre n > 30, inak zo Studentovho rozdelenia (q0,995), napr. pre n = 6 je k = 4,03, pre n = 11 je k = 3,17.'},
+{t:'nj',q:'Kombinovaná nejistota a kritérium zanedbania zložky',a:'Kombinovaná nejistota je geometrický súčet <span class="f">u = √(uA² + uB²)</span>.<br>Zložku zanedbáme, ak zmení u o menej než 5 % (u ≤ 1,05·uA): <b>uB zanedbáme, ak uB ≤ 0,3·uA</b>, a naopak uA, ak uA ≤ 0,3·uB.'},
+{t:'nj',q:'Nejistota typu A',a:'Získaná <b>štatistickým spracovaním opakovaných meraní</b>. Je to smerodajná odchýlka aritmetického priemeru: <span class="f">uA = s/√n = √(Σ(xᵢ − x̄)² / (n(n − 1)))</span>. Klesá s počtom meraní, pre n < 10 je málo spoľahlivá.'},
+{t:'nj',q:'Nejistota typu B',a:'Získaná <b>inak ako štatisticky</b>: z údajov výrobcu, triedy presnosti, kalibrácie, certifikátov, skúseností, tabuliek. S počtom meraní sa nemení. Pre každý zdroj určíme Δzmax a predpokladáme rovnomerné rozdelenie: <span class="f">uB = Δzmax/√3</span>. Viac zdrojov: <span class="f">uB = √(Σ Aⱼ²·uzⱼ²)</span>, Aⱼ = ∂f/∂zⱼ.'},
+{t:'nj',q:'Rozšírená nejistota a koeficient rozšírenia',a:'<span class="f">U = k·u</span>, používa sa pri požiadavke vysokej spoľahlivosti. Pre n > 30 z normálneho rozdelenia: k₀,₉₀ = 1,645, k₀,₉₅ = 1,96, k₀,₉₉ = 2,58. Pre n < 30 zo Studentovho rozdelenia.'},
+{q:'Koľko pokrýva štandardná nejistota u?',a:'Pri normálnom rozdelení asi <b>68 %</b> (±1σ), pri rovnomernom asi <b>58 %</b> (±Δ/√3).'}
+]},
+{id:'stat',name:'Štatistika a rozdelenia',cards:[
+{t:'nj',q:'Rovnomerné rozdelenie: význam a využitie',a:'Náhodná veličina neprekročí interval šírky 2Δx a <b>všetky hodnoty v ±Δx sú rovnako pravdepodobné</b>. Smerodajná odchýlka <span class="f">σ = Δx/√3</span> (≈ 58 %). <b>Využitie:</b> nejistota typu B, keď poznáme len hranice chyby (trieda presnosti, údaj výrobcu, rozlíšenie, chyba odčítania).'},
+{t:'nj',q:'Normálne rozdelenie a bodový odhad jeho parametrov',a:'Gaussovo rozdelenie, zvonovitá krivka, opisuje náhodné chyby. Parametre <b>μ</b> (stredná hodnota) a <b>σ</b> (smerodajná odchýlka). V ±σ leží ≈ 68 %, v ±2σ ≈ 95 %, v ±3σ ≈ 99,7 % hodnôt.<br><b>Bodový odhad:</b> μ ≈ x̄ (aritmetický priemer), σ ≈ s (výberová smerodajná odchýlka).'},
+{t:'nj',q:'Studentovo rozdelenie',a:'Používa sa pri <b>malom počte meraní (n < 30)</b>. Je širšie ako normálne a pre n → ∞ do neho prechádza. Koeficient k hľadáme pre ν = n − 1 stupňov voľnosti a kvantil q = 1 − α/2 (95 % → q0,975). Odvodil ho W. S. Gosset (pivovar Guinness, pseudonym Student).'},
+{t:'nj',q:'Stredná hodnota, rozptyl, smerodajná odchýlka výberového priemeru',a:'<span class="f">x̄ = Σxᵢ/n</span> · rozptyl <span class="f">s² = Σ(xᵢ − x̄)²/(n − 1)</span> · smerodajná odchýlka <span class="f">s = √s²</span> · smerodajná odchýlka priemeru <span class="f">s/√n</span> (= uA).'},
+{q:'Koeficienty k pre 95 %: n = 6, 11, > 100',a:'n = 6 (ν = 5): <b>2,57</b> · n = 11 (ν = 10): <b>2,23</b> · n = 21: 2,09 · n = 31: 2,04 · n > 100: <b>1,96</b>.'}
+]},
+{id:'nepr',name:'Priame a nepriame meranie',cards:[
+{t:'pr',q:'Priame a nepriame meranie',a:'<b>Priame</b>: hodnotu odčítame priamo z prístroja alebo porovnaním s mierou (dĺžka meradlom, napätie voltmetrom).<br><b>Nepriame</b>: hodnotu vypočítame zo vzťahu Y = f(x₁, …, xₙ) z priamo meraných veličín (V = abc, ρ = m/V, R = U/I). Chyby sa prenášajú cez parciálne derivácie.'},
+{t:'pr',q:'Gaussov zákon šírenia chýb (nejistôt)',a:'Pre Y = f(x₁…xₙ) s nezávislými nejistotami: <span class="f">uY = √(Σ (∂f/∂xᵢ · uxᵢ)²)</span> (geometrický súčet).<br>Maximálna chyba (plánovanie): <span class="f">ΔY = Σ |∂f/∂xᵢ|·Δxᵢ</span> (lineárny súčet). Odvodené z Taylorovho radu so zanedbaním vyšších mocnín.'},
+{q:'Relatívna chyba objemu valca V = πr²v',a:'<span class="f">δV = 2δr + δv</span>. Polomer je v druhej mocnine, preto ho treba merať 2× presnejšie.'},
+{q:'Relatívna chyba hustoty valčeka ρ = m/(πr²v)',a:'<span class="f">δρ = δm + 2δr + δv</span>. Pri delení sa relatívne chyby tiež sčítavajú.'}
+]},
+{id:'pristr',name:'Prístroje',cards:[
+{t:'pr',q:'Nejistota digitálneho prístroja + vzorec',a:'Výrobca udáva ±(δ₁ % z údaja + δ₂). Buď <span class="f">Δmax = δ₁/100·Ux + δ₂/100·UR</span> (% z rozsahu), alebo <span class="f">Δmax = δ₁/100·Ux + N·R</span> (N digitov × rozlíšenie). Potom <span class="f">uB = Δmax/√3</span>.<br>Napr. ±(0,5 % + 3), 1,587 V, rozlíšenie 1 mV: Δmax = 0,0109 V, uB = 0,0063 V.'},
+{t:'pr',q:'Nejistota analógového (ručičkového) prístroja + vzorec',a:'Trieda presnosti TP = relatívna chyba v % <b>z rozsahu</b>: <span class="f">Δmax = TP·rozsah/100</span>, <span class="f">uB = Δmax/√3</span>.<br>Napr. TP 0,5, rozsah 10 V: Δmax = 0,05 V, uB = 0,029 V. Preto merať na čo najmenšom rozsahu.'},
+{t:'pr',q:'Metrologické vlastnosti meracích prístrojov',a:'<b>Chyba odčítania</b>: rovnomerné rozdelenie, rôzna pre rôzne rozsahy. <b>Náhodná chyba</b>: normálne rozdelenie so smerodajnou odchýlkou σ. <b>Presnosť</b>: zhoda s pravou hodnotou. <b>Citlivosť</b>: podiel zmeny výstupného a vstupného signálu S = ΔY/ΔX.'},
+{t:'pr',q:'Vhodnosť prístroja pre jednorazové a opakované meranie',a:'<b>Jednorazové</b>: prístroj s malou náhodnou chybou, pomer Δzmax/σ okolo 3.<br><b>Opakované</b>: prístroj s dokonalými prvkami, ale citlivý na náhodné chyby, pomer Δzmax/σ pod 1 (náhodnú zložku zmenšíme opakovaním).'},
+{q:'Štruktúra meracieho prístroja',a:'Čidlo → prevodník → ukazovateľ: <span class="f">Y = F(X) = h(g(f(X)))</span>.'},
+{q:'Ako spojiť viac zdrojov typu B (termočlánok v peci)?',a:'Geometricky: uB = √(uB1² + uB2² + …). Napr. termočlánok 2,85 °C, prístroj 3,37 °C, kompenzácia 0,68 °C, odvod tepla 1,73 °C → uB = 4,9 °C.'}
+]},
+{id:'met',name:'Chyby metódy: meranie odporu',cards:[
+{t:'pr',q:'Meranie odporu voltmetrom a ampérmetrom: dvojaké zapojenie',a:'<b>a) voltmeter priamo na Rx</b>: ampérmeter meria aj prúd voltmetra, R = U/(I + IV) < Rx. Vhodné pre <b>malé odpory</b> (Rx ≪ RV).<br><b>b) voltmeter cez ampérmeter aj Rx</b>: voltmeter meria aj úbytok na ampérmetri, R = Rx + RA > Rx. Vhodné pre <b>veľké odpory</b> (Rx ≫ RA).'},
+{t:'pr',q:'Wheatstoneov mostík a zmena znamienka systematickej chyby',a:'Vyvážený mostík (galvanometer 0): <span class="f">Rx = R0·R1/R2</span>, pri R1 = R2 je Rx = R0. Neznáma chyba R2 = R1(1 + ε). Meriame v <b>dvojakom zapojení</b> (vymeníme Rx a R0): Rx = R0′/(1 + ε) a Rx = R0″(1 + ε) → <span class="f">Rx = √(R0′·R0″)</span>, chyba ε vypadne.'}
+]},
+{id:'hmota',name:'Štruktúra hmoty',cards:[
+{t:'fy',q:'Thomsonov model atómu',a:'„Pudingový“ model (J. J. Thomson, objavil elektrón 1897, katódová trubica). Atóm je guľa s <b>rovnomerne rozloženým kladným nábojom</b>, v ktorej sú elektróny. Nevysvetlil rozptyl α-častíc.'},
+{t:'fy',q:'Rutherfordov model atómu',a:'<b>Planetárny</b> model z rozptylu α-častíc na zlatej fólii. V strede <b>malé, veľmi hmotné kladné jadro</b>, okolo obiehajú elektróny. Čisto mechanický: spĺňa Newtonove a Coulombov zákon, ale <b>nespĺňa zákon zachovania energie</b> (elektrón by vyžaroval a spadol do jadra).'},
+{t:'fy',q:'Bohrov model atómu',a:'Planetárny model + <b>Bohrove postuláty</b>: elektrón sa pohybuje len po <b>povolených dráhach</b>, na dráhe <b>nežiari</b>, žiari len pri <b>prechode medzi dráhami</b> (E = hν). Vysvetlil stabilitu atómu a <b>čiarové spektrum vodíka</b> (Lyman UV, Balmer, Paschen IR) a periodickú sústavu.'},
+{t:'fy',q:'Rozdiel medzi Rutherfordovým a Bohrovým modelom',a:'Rutherford: jadro + elektróny na ľubovoľných dráhach, len mechanika, atóm by bol <b>nestabilný</b>. Bohr pridal <b>kvantové podmienky</b>: len povolené dráhy, na nich nežiari, žiari pri preskoku. Atóm je stabilný a vysvetľuje čiarové spektrá.'},
+{t:'fy',q:'Kvantovo-mechanický model atómu',a:'Vychádza z de Broglieho vĺn a <b>Schrödingerovej rovnice</b>. Elektrón nie je hmotný bod, ale <b>vlnová funkcia</b>. Namiesto dráh sú <b>orbitaly</b>, oblasti s určitou pravdepodobnosťou výskytu elektrónu.'},
+{t:'fy',q:'Pásová štruktúra',a:'Izolovaný atóm má len určité energetické hladiny. V kryštáli elektróny susedných atómov interagujú a vzniknú <b>pásy dovolených energií</b> (delokalizácia). Vodič: pásy sa prekrývajú. Polovodič: úzky zakázaný pás. Izolant: široký zakázaný pás.'},
+{t:'fy',q:'Polovodiče vlastné a nevlastné (N, P)',a:'<b>Vlastný</b> (Si, Ge): vodivosť pármi elektrón – diera.<br><b>Typ N</b>: prímes päťmocného prvku (P, As, Sb), nosiče sú voľné <b>elektróny</b>.<br><b>Typ P</b>: prímes trojmocného prvku (B, Al, Ga, In), nosiče sú <b>diery</b>.'},
+{t:'fy',q:'PN prechod a dióda',a:'Na rozhraní P a N elektróny rekombinujú s dierami a vznikne <b>hradlová (ochudobnená) vrstva</b> bez voľných nosičov. <b>Priamy smer</b> (+ na P): vrstva sa zúži, prúd tečie. <b>Záverný smer</b> (+ na N): vrstva sa rozšíri, prúd netečie. <b>Dióda</b> = PN prechod, vedie len jedným smerom (usmerňovanie).'}
+]},
+{id:'cas',name:'Meranie času a dĺžok',cards:[
+{t:'fy',q:'Meranie času: kremenný kryštál',a:'Princíp <b>piezoelektrický jav</b>: výbrus z kryštálu SiO₂ s elektródami tvorí kvalitný rezonančný obvod. Frekvencia <b>32 768 Hz = 2¹⁵ Hz</b>, delením dvoma 15× dostaneme 1 s. Presnosť asi 10 ppm (≈ 5 min/rok).'},
+{t:'fy',q:'Atómové hodiny',a:'Kmity atómov <b>¹³³Cs</b> (9 192 631 770 Hz), atómová sekunda od 1967. Pec vyparuje atómy Cs → triediace magnety ich oddelia podľa energie → mikrovlny v rezonátore ich excitujú → detektor počíta excitované atómy → regulátor dolaďuje frekvenciu. Stálosť ≈ 10⁻¹⁴ až 10⁻¹⁶ (1 s za 60 mil. rokov).'},
+{t:'fy',q:'Historické spôsoby merania času a ich stálosť',a:'Astronomické objekty, slnečné a presýpacie hodiny, ciachovaná sviečka, kyvadlo (T = 2π√(l/g)) a mechanické hodiny. Stálosť: kyvadlo 10⁻⁵, obeh Zeme 10⁻⁸, kryštál 10⁻¹¹, cézium 10⁻¹⁴.'},
+{t:'fy',q:'Diaľkomery: rozdelenie a princípy',a:'<b>Pasívne optické</b>: referenčný, koincidenčný (1 okulár, splynutie obrazov), stereoskopický (2 okuláre). <b>Aktívne</b>: <b>pulzný</b> (doba letu pulzu, d = c·t/2, 10⁻² až 10⁷ m), <b>fázový</b> (fázový rozdiel modulovanej vlny, viac vlnových dĺžok, 10⁻² až 10⁴ m), <b>interferenčný</b> (počítanie prúžkov, 10⁻⁸ až 10¹ m).'},
+{q:'Fázový diaľkomer: prečo viac vlnových dĺžok?',a:'Vlna musí byť dlhšia ako meraná vzdialenosť, inak nevieme počet celých vĺn. Preto sa meria viacerými vlnami, napr. 10 000 m, 100 m a 1 m → 382 m; 2,43 m; 0,428 m → 382,428 m.'},
+{q:'Priame meranie dĺžky',a:'Porovnaním s mierou: posuvné meradlo, mikrometer, pásmo.'}
+]}
+];
+const K='1zm-known-v1',HK='1zm-tests-v1';
+let known={};try{known=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){}
+let hist=[];try{hist=JSON.parse(localStorage.getItem(HK)||'[]')}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(known));localStorage.setItem(HK,JSON.stringify(hist))}catch(e){}};
+const all=[];T.forEach(t=>t.cards.forEach((c,i)=>{c.key=t.id+'-'+i;c.topic=t;all.push(c)}));
+const $=id=>document.getElementById(id);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+
+/* tabs */
+const views={'t-cards':'v-cards','t-test':'v-test','t-calc':'v-calc'};
+const setTab=id=>{for(const b in views){$(b).setAttribute('aria-selected',b===id);$(views[b]).hidden=b!==id}};
+for(const b in views)$(b).addEventListener('click',()=>setTab(b));
+
+/* cards */
+let topic='all',deck=[],pos=0,shown=false;
+const knownIn=cs=>cs.filter(c=>known[c.key]).length;
+function chips(){
+  const items=[{id:'all',name:'Všetky',cards:all},...T];
+  $('chips').innerHTML=items.map(t=>`<button class="chip" data-t="${t.id}" aria-pressed="${t.id===topic}">${t.name}<small>${knownIn(t.cards)}/${t.cards.length}</small></button>`).join('');
+  $('overall').textContent=`Vieš ${knownIn(all)} z ${all.length} kartičiek`;
+}
+function build(keep){
+  const src=topic==='all'?all:T.find(t=>t.id===topic).cards;
+  let d=$('onlyNo').checked?src.filter(c=>!known[c.key]):src.slice();
+  deck=keep?d:d;pos=Math.min(pos,Math.max(deck.length-1,0));render();
+}
+function render(){
+  shown=false;const c=deck[pos];const card=$('card');card.classList.remove('flip');void card.offsetWidth;card.classList.add('flip');
+  if(!c){$('cTag').textContent='';$('cNum').textContent='';$('cQ').textContent='Všetko v tomto výbere vieš. Vypni filter alebo vyber iný okruh.';$('cA').hidden=true;['bShow','bYes','bNo','bPrev','bNext'].forEach(b=>$(b).hidden=b!=='bShow');$('bShow').disabled=true;return}
+  $('bShow').disabled=false;
+  $('cTag').textContent=c.topic.name+(known[c.key]?' · viem':'');
+  $('cNum').textContent=`${pos+1} / ${deck.length}`;
+  $('cQ').textContent=c.q;$('cA').innerHTML=c.a;$('cA').hidden=true;
+  $('bShow').hidden=false;$('bYes').hidden=true;$('bNo').hidden=true;$('bPrev').hidden=false;$('bNext').hidden=false;
+}
+function show(){if(!deck[pos])return;shown=true;$('cA').hidden=false;$('bShow').hidden=true;$('bYes').hidden=false;$('bNo').hidden=false}
+function mark(v){const c=deck[pos];if(!c)return;if(v)known[c.key]=1;else delete known[c.key];save();chips();topics();
+  if($('onlyNo').checked&&v){deck.splice(pos,1);if(pos>=deck.length)pos=0;render()}else next()}
+function next(){if(!deck.length)return;pos=(pos+1)%deck.length;render()}
+function prev(){if(!deck.length)return;pos=(pos-1+deck.length)%deck.length;render()}
+$('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;topic=b.dataset.t;pos=0;chips();build()});
+$('onlyNo').addEventListener('change',()=>{pos=0;build()});
+$('bShow').addEventListener('click',show);$('bYes').addEventListener('click',()=>mark(1));$('bNo').addEventListener('click',()=>mark(0));
+$('bNext').addEventListener('click',next);$('bPrev').addEventListener('click',prev);
+$('bShuf').addEventListener('click',()=>{deck=shuffle(deck);pos=0;render()});
+document.addEventListener('keydown',e=>{if($('v-cards').hidden||/INPUT|TEXTAREA/.test(e.target.tagName))return;
+  if(e.key===' '){e.preventDefault();shown?next():show()}else if(e.key==='ArrowRight')next();else if(e.key==='ArrowLeft')prev();else if(e.key==='1'&&shown)mark(1);else if(e.key==='2'&&shown)mark(0)});
+function topics(){
+  const open=[...document.querySelectorAll('#topics details.top[open]')].map(d=>d.dataset.t);
+  $('topics').innerHTML=T.map(t=>{const k=knownIn(t.cards);return `<details class="top" data-t="${t.id}" ${open.includes(t.id)?'open':''}><summary><b>${t.name}</b><span class="n">${k} / ${t.cards.length} viem</span><div class="prog"><i style="width:${100*k/t.cards.length}%"></i></div></summary><div class="qa">${t.cards.map(c=>`<details><summary>${c.q}${known[c.key]?'<span class="k">✓</span>':''}</summary><div class="a">${c.a}</div></details>`).join('')}<div class="learn"><button class="btn" data-learn="${t.id}">Učiť sa tento okruh na kartičkách</button></div></div></details>`}).join('');
+}
+$('topics').addEventListener('click',e=>{const b=e.target.closest('[data-learn]');if(!b)return;topic=b.dataset.learn;pos=0;chips();build();$('card').scrollIntoView({behavior:'smooth',block:'start'})});
+
+/* calculations */
+const fmt=(x,d)=>{const r=Number(x.toPrecision(d||3));return String(r).replace('.',',')};
+const num=s=>parseFloat(String(s).replace(',','.').replace(/\s/g,''));
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const r1=(a,b)=>Math.round((a+Math.random()*(b-a))*10)/10;
+const tTab={5:2.57,6:2.45,7:2.36,8:2.31,9:2.26};
+function genPrec(){
+  const kind=pick(['kvader','valec','dostr','hustota','energia']);const L=pick([1,2,3]);let p;
+  if(kind==='kvader'){const a=ri(60,200),b=ri(40,160),c=ri(20,90);p={title:`S akou presnosťou musíme zmerať rozmery kvádra, aby relatívna chyba objemu bola menšia než ${L} %? Orientačne: a = ${a} mm, b = ${b} mm, c = ${c} mm.`,given:'V = abc, ∂V/∂a = bc, ∂V/∂b = ac, ∂V/∂c = ab',rel:'δV = δa + δb + δc',vars:[['Δa',a,1,'mm'],['Δb',b,1,'mm'],['Δc',c,1,'mm']],n:3}}
+  if(kind==='valec'){const r=ri(15,90),v=ri(50,200);p={title:`S akou presnosťou musíme zmerať rozmery valca, aby relatívna chyba objemu bola menšia než ${L} %? Namerané: r = ${r} mm, v = ${v} mm.`,given:'V = πr²v, ∂V/∂r = 2πrv, ∂V/∂v = πr²',rel:'δV = 2δr + δv',vars:[['Δr',r,2,'mm'],['Δv',v,1,'mm']],n:2}}
+  if(kind==='dostr'){const v=r1(1.5,9.9),r=r1(2,20);p={title:`S akou presnosťou musíme merať obvodovú rýchlosť a polomer, aby relatívna chyba dostredivého zrýchlenia bola menšia než ${L} %? v = ${fmt(v)} m/s, r = ${fmt(r)} m.`,given:'a = v²/r, ∂a/∂v = 2v/r, ∂a/∂r = −v²/r²',rel:'δa = 2δv + δr',vars:[['Δv',v,2,'m/s'],['Δr',r,1,'m']],n:2}}
+  if(kind==='hustota'){const m=ri(20,150),r=ri(4,15),v=ri(40,150);p={title:`S akou presnosťou musíme určiť hmotnosť a rozmery valčeka, aby relatívna chyba hustoty bola menšia než ${L} %? m = ${m} g, r = ${r} mm, v = ${v} mm.`,given:'ρ = m/(πr²v), ∂ρ/∂m = 1/(πr²v), ∂ρ/∂r = −2m/(πr³v), ∂ρ/∂v = −m/(πr²v²)',rel:'δρ = δm + 2δr + δv',vars:[['Δm',m,1,'g'],['Δr',r,2,'mm'],['Δv',v,1,'mm']],n:3}}
+  if(kind==='energia'){const m=r1(0.5,5),v=r1(2,15);p={title:`S akou presnosťou musíme merať hmotnosť a rýchlosť telesa, aby relatívna chyba kinetickej energie bola menšia než ${L} %? m = ${fmt(m)} kg, v = ${fmt(v)} m/s.`,given:'E = ½mv², ∂E/∂m = ½v², ∂E/∂v = mv',rel:'δE = δm + 2δv',vars:[['Δm',m,1,'kg'],['Δv',v,2,'m/s']],n:2}}
+  const share=L/p.n;
+  p.ans=p.vars.map(([nm,x,e,u])=>({nm,u,x,e,d:share/e,val:share/e/100*x}));
+  p.sol=`<ol><li>Relatívna chyba: <b>${p.rel} &lt; ${L} %</b> (absolútne hodnoty, exponent ako koeficient).</li><li>${p.n} rovnaké príspevky: ${L} % / ${p.n} = ${fmt(share)} %.</li>${p.ans.map(a=>`<li>${a.nm.replace('Δ','δ')} = ${fmt(share)} %${a.e>1?' / '+a.e:''} = ${fmt(a.d)} % → <b>${a.nm} ≤ ${fmt(a.d/100)} · ${fmt(a.x)} = ${fmt(a.val)} ${a.u}</b></li>`).join('')}</ol>`;
+  return p;
+}
+function gen95(){
+  const n=ri(6,10),base=r1(10,60),step=pick([0.01,0.02,0.05]);const dm=pick([0.01,0.02,0.05]);
+  const xs=Array.from({length:n},()=>Math.round((base+(Math.random()-0.5)*8*step)/step)*step);
+  const m=xs.reduce((s,x)=>s+x,0)/n,s=Math.sqrt(xs.reduce((q,x)=>q+(x-m)**2,0)/(n-1)),uA=s/Math.sqrt(n),uB=dm/Math.sqrt(3),u=Math.hypot(uA,uB),k=tTab[n-1],U=k*u;
+  const dec=step<0.02?2:2;
+  return {title:`Dĺžku sme zmerali ${n}× prístrojom s maximálnou chybou Δmax = ${fmt(dm)} mm: ${xs.map(x=>x.toFixed(dec).replace('.',',')).join('; ')} mm. Určte priemer a rozšírenú nejistotu pre spoľahlivosť 95 %.`,given:`Studentov koeficient pre ν = ${n-1}: k = ${fmt(k)}`,
+    ans:[{nm:'x̄',u:'mm',val:m,abs:true},{nm:'U (95 %)',u:'mm',val:U}],
+    sol:`<ol><li>x̄ = Σx/n = <b>${fmt(m,5)} mm</b></li><li>s = √(Σ(xᵢ − x̄)²/(n − 1)) = ${fmt(s)} mm</li><li>uA = s/√n = ${fmt(uA)} mm</li><li>uB = Δmax/√3 = ${fmt(uB)} mm</li><li>u = √(uA² + uB²) = ${fmt(u)} mm</li><li>U = k·u = ${fmt(k)} · ${fmt(u)} = <b>${fmt(U)} mm</b></li></ol>`};
+}
+function genGauss(){
+  const kind=pick(['R','P','v']);let o;
+  if(kind==='R'){const U=r1(5,24),I=ri(100,800)/1000,uU=pick([0.02,0.05,0.1]),uI=pick([0.001,0.002,0.005]);const Y=U/I,a=uU/I,b=U/I/I*uI;o={title:`U = (${fmt(U)} ± ${fmt(uU)}) V, I = (${fmt(I)} ± ${fmt(uI)}) A. Určte odpor R = U/I a jeho nejistotu.`,given:'∂R/∂U = 1/I, ∂R/∂I = −U/I²',Y,unit:'Ω',a,b,ta:'(1/I)·uU',tb:'(U/I²)·uI'}}
+  if(kind==='P'){const U=r1(5,24),I=ri(100,800)/1000,uU=pick([0.02,0.05,0.1]),uI=pick([0.001,0.002,0.005]);const Y=U*I,a=I*uU,b=U*uI;o={title:`U = (${fmt(U)} ± ${fmt(uU)}) V, I = (${fmt(I)} ± ${fmt(uI)}) A. Určte výkon P = U·I a jeho nejistotu.`,given:'∂P/∂U = I, ∂P/∂I = U',Y,unit:'W',a,b,ta:'I·uU',tb:'U·uI'}}
+  if(kind==='v'){const s=r1(20,200),t=r1(3,30),us=pick([0.1,0.2,0.5]),ut=pick([0.05,0.1,0.2]);const Y=s/t,a=us/t,b=s/t/t*ut;o={title:`s = (${fmt(s)} ± ${fmt(us)}) m, t = (${fmt(t)} ± ${fmt(ut)}) s. Určte rýchlosť v = s/t a jej nejistotu.`,given:'∂v/∂s = 1/t, ∂v/∂t = −s/t²',Y,unit:'m/s',a,b,ta:'(1/t)·us',tb:'(s/t²)·ut'}}
+  const uY=Math.hypot(o.a,o.b);
+  return {title:o.title,given:o.given,ans:[{nm:'hodnota',u:o.unit,val:o.Y,abs:true},{nm:'nejistota u',u:o.unit,val:uY}],
+    sol:`<ol><li>Hodnota: <b>${fmt(o.Y,4)} ${o.unit}</b></li><li>Príspevky: ${o.ta} = ${fmt(o.a)}, ${o.tb} = ${fmt(o.b)}</li><li>u = √(${fmt(o.a)}² + ${fmt(o.b)}²) = <b>${fmt(uY)} ${o.unit}</b> (geometrický súčet)</li></ol>`};
+}
+function calcHTML(p,id,head){
+  return `<div class="tq" id="${id}">${head||''}<h3>${p.title}</h3><div class="given">Dané: ${p.given}</div><div class="inputs">${p.ans.map((a,i)=>`<label for="${id}-i${i}">${a.nm} [${a.u}]<input id="${id}-i${i}" inputmode="decimal" autocomplete="off"></label>`).join('')}</div><div class="ctrl"><button class="btn main" data-check="${id}">Skontrolovať</button><button class="btn" data-sol="${id}">Ukáž riešenie</button></div><div class="sol" hidden>${p.sol}</div><div class="hint" data-res></div></div>`;
+}
+function check(p,id){
+  let ok=0;p.ans.forEach((a,i)=>{const el=$(id+'-i'+i),v=num(el.value);const good=isFinite(v)&&Math.abs(v-a.val)<=(a.abs?0.01:0.04)*Math.abs(a.val)+1e-12;el.classList.toggle('good',good);el.classList.toggle('bad',!good);if(good)ok++});
+  const box=$(id);box.querySelector('[data-res]').textContent=`${ok} z ${p.ans.length} správne`;return ok/p.ans.length;
+}
+let calcP=null,calcKind='prec';const gens={prec:genPrec,c95:gen95,gauss:genGauss};
+function newCalc(){calcP=gens[calcKind]();$('calcBox').innerHTML=calcHTML(calcP,'cx')+'<button class="btn" id="nextCalc">Nový príklad</button>';$('nextCalc').addEventListener('click',newCalc)}
+$('calcChips').innerHTML=[['prec','S akou presnosťou (príklad 5)'],['c95','Nejistota pre 95 %'],['gauss','Nejistota nepriamej veličiny']].map(([k,n])=>`<button class="chip" data-k="${k}" aria-pressed="${k===calcKind}">${n}</button>`).join('');
+$('calcChips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;calcKind=b.dataset.k;[...$('calcChips').children].forEach(c=>c.setAttribute('aria-pressed',c===b));newCalc()});
+$('calcBox').addEventListener('click',e=>{const c=e.target.closest('[data-check]'),s=e.target.closest('[data-sol]');if(c)check(calcP,'cx');if(s)$('cx').querySelector('.sol').hidden=false});
+
+/* test */
+let test=null;
+function newTest(){
+  const si=shuffle(all.filter(c=>c.si)).slice(0,2);
+  const q1={q:`Jednotky SI: ${si[0].si} a ${si[1].si}. Značky, jednotka, súčasná platná definícia (aspoň približne).`,a:si.map(c=>`<p>${c.a}</p>`).join('')};
+  const pool=t=>all.filter(c=>c.t===t);
+  const q2=pick(pool('ch')),q3=pick(Math.random()<0.55?pool('nj'):pool('pr')),q4=pick(pool('fy'));
+  test={th:[q1,q2,q3,q4],calc:genPrec(),pts:[null,null,null,null],calcPts:null};
+  $('testBox').innerHTML=test.th.map((q,i)=>`<div class="tq"><h3><em>${i+1}.</em>${q.q}</h3><span class="pts">2 body</span><textarea id="ta${i}" placeholder="Napíš odpoveď tak, ako by si ju písal na zápočte…"></textarea><div class="ctrl"><button class="btn" data-rev="${i}">Ukáž vzorovú odpoveď</button></div><div class="a" id="ra${i}" hidden>${q.a}</div><div class="score" id="sc${i}" hidden>Koľko bodov si dáš? ${[0,1,2].map(p=>`<button class="btn" data-q="${i}" data-p="${p}" aria-pressed="false">${p}</button>`).join('')}</div></div>`).join('')
+    +calcHTML(test.calc,'tc','<span class="pts">5. · 3 body · uznáva sa odchýlka do 4 %</span>')
+    +`<div class="ctrl"><button class="btn main" id="finish">Vyhodnotiť test</button></div><div id="res"></div>`;
+  $('finish').addEventListener('click',finish);
+}
+function finish(){
+  const f=check(test.calc,'tc');test.calcPts=Math.round(f*3);$('tc').querySelector('.sol').hidden=false;
+  const missing=test.pts.filter(p=>p===null).length;
+  const th=test.pts.reduce((s,p)=>s+(p||0),0),tot=th+test.calcPts,pass=tot>=6;
+  hist.push(tot);hist=hist.slice(-20);save();showHist();
+  $('res').innerHTML=`<div class="result"><div class="big">${tot} / 11</div><div><div class="verdict">${pass?'Zápočet by si spravil':'Zatiaľ to nestačí, treba 6 bodov'}</div><div>Teória ${th}/8 · príklad ${test.calcPts}/3${missing?` · ${missing} otázok si neobodoval (počítajú sa za 0)`:''}</div></div></div>`;
+  $('res').scrollIntoView({behavior:'smooth',block:'center'});
+}
+function showHist(){$('hist').textContent=hist.length?`Posledné výsledky: ${hist.slice(-6).join(', ')} bodov z 11`:''}
+$('newTest').addEventListener('click',newTest);
+$('testBox').addEventListener('click',e=>{
+  const r=e.target.closest('[data-rev]');if(r){const i=r.dataset.rev;$('ra'+i).hidden=false;$('sc'+i).hidden=false}
+  const s=e.target.closest('[data-p]');if(s){const i=+s.dataset.q;test.pts[i]=+s.dataset.p;[...$('sc'+i).querySelectorAll('button')].forEach(b=>b.setAttribute('aria-pressed',b===s))}
+  const c=e.target.closest('[data-check]');if(c)check(test.calc,'tc');
+  const so=e.target.closest('[data-sol]');if(so)$('tc').querySelector('.sol').hidden=false;
+});
+
+chips();build();topics();newCalc();newTest();showHist();
+}
+</script>
+</body>
+</html>
